@@ -1,0 +1,135 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  clerkId       String    @unique
+  role          UserRole  @default(STUDENT)
+  name          String
+  email         String    @unique
+  college       String?
+  city          String?
+  bio           String?
+  skills        UserSkill[]
+  projects      ProjectApplication[]
+  earnings      Earning[]
+  portfolio     Portfolio[]
+  createdAt     DateTime  @default(now())
+}
+
+model Company {
+  id            String    @id @default(cuid())
+  clerkId       String    @unique
+  name          String
+  industry      String
+  city          String
+  projects      Project[]
+  createdAt     DateTime  @default(now())
+}
+
+model Skill {
+  id            String    @id @default(cuid())
+  name          String    @unique
+  category      String    // "coding", "programming", "ai"
+  description   String
+  demandLevel   Int       // 1-10 scale
+  avgSalary     Float
+  users         UserSkill[]
+  projects      ProjectSkill[]
+}
+
+model UserSkill {
+  id            String    @id @default(cuid())
+  userId        String
+  skillId       String
+  level         SkillLevel
+  verified      Boolean   @default(false)
+  user          User      @relation(fields: [userId], references: [id])
+  skill         Skill     @relation(fields: [skillId], references: [id])
+}
+
+model Project {
+  id            String    @id @default(cuid())
+  companyId     String
+  title         String
+  description   String
+  budget        Float
+  deadline      DateTime
+  status        ProjectStatus @default(OPEN)
+  skills        ProjectSkill[]
+  applications  ProjectApplication[]
+  company       Company   @relation(fields: [companyId], references: [id])
+  createdAt     DateTime  @default(now())
+}
+
+model ProjectSkill {
+  id            String    @id @default(cuid())
+  projectId     String
+  skillId       String
+  project       Project   @relation(fields: [projectId], references: [id])
+  skill         Skill     @relation(fields: [skillId], references: [id])
+}
+
+model ProjectApplication {
+  id            String    @id @default(cuid())
+  projectId     String
+  studentId     String
+  status        ApplicationStatus @default(PENDING)
+  proposal      String
+  payout        Float?
+  project       Project   @relation(fields: [projectId], references: [id])
+  student       User      @relation(fields: [studentId], references: [id])
+}
+
+model Earning {
+  id            String    @id @default(cuid())
+  userId        String
+  amount        Float
+  projectId     String
+  razorpayId    String?
+  status        String
+  user          User      @relation(fields: [userId], references: [id])
+  createdAt     DateTime  @default(now())
+}
+
+model Portfolio {
+  id            String    @id @default(cuid())
+  userId        String
+  title         String
+  description   String
+  link          String?
+  verified      Boolean   @default(false)
+  user          User      @relation(fields: [userId], references: [id])
+}
+
+enum UserRole {
+  STUDENT
+  COMPANY
+  ADMIN
+}
+
+enum SkillLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum ProjectStatus {
+  OPEN
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum ApplicationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  COMPLETED
+}
