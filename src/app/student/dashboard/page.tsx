@@ -61,9 +61,9 @@ export default async function StudentDashboardPage() {
               Here is your learning and earning progress for today.
             </p>
           </div>
-          <button className="px-6 py-3 rounded-xl bg-accent text-black font-bold text-sm hover:shadow-lg hover:shadow-accent/20 transition-all flex items-center gap-1 cursor-pointer">
+          <Link href="/projects" className="px-6 py-3 rounded-xl bg-accent text-black font-bold text-sm hover:shadow-lg hover:shadow-accent/20 transition-all flex items-center gap-1 cursor-pointer">
             Explore Micro-Projects <ArrowRight className="w-4 h-4" />
-          </button>
+          </Link>
         </div>
 
         {/* Stats Grid */}
@@ -155,9 +155,9 @@ export default async function StudentDashboardPage() {
               </div>
             </div>
             <div className="flex flex-col gap-3 mt-8">
-              <button className="w-full py-3.5 rounded-xl border border-white/10 text-white hover:bg-white/5 text-sm font-semibold transition-all cursor-pointer">
-                Resume Learning Path
-              </button>
+              <Link href="/skills/gap-analysis" className="w-full py-3.5 rounded-xl bg-accent/10 border border-accent/20 text-accent hover:bg-accent/20 text-sm font-semibold transition-all cursor-pointer flex items-center justify-center gap-2">
+                <Sparkles className="w-4 h-4 text-accent animate-pulse" /> AI Syllabus Gap Analyzer
+              </Link>
               <Link href="/student/understand" className="w-full py-3.5 rounded-xl bg-primary/30 border border-primary/50 text-accent hover:bg-primary/40 text-sm font-semibold transition-all cursor-pointer flex items-center justify-center gap-2">
                 <Brain className="w-4 h-4 text-accent" /> Codebase Visualizer
               </Link>
