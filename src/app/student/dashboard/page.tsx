@@ -1,6 +1,7 @@
 import { UserButton } from "@clerk/nextjs";
 import { currentUser } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { checkUserRole } from "../../actions";
 import { Sparkles, GraduationCap, Award, Wallet, ArrowUpRight, Code, Terminal, Brain, ArrowRight } from "lucide-react";
 
@@ -153,9 +154,14 @@ export default async function StudentDashboardPage() {
                 </div>
               </div>
             </div>
-            <button className="mt-8 w-full py-3.5 rounded-xl border border-white/10 text-white hover:bg-white/5 text-sm font-semibold transition-all cursor-pointer">
-              Resume Learning Path
-            </button>
+            <div className="flex flex-col gap-3 mt-8">
+              <button className="w-full py-3.5 rounded-xl border border-white/10 text-white hover:bg-white/5 text-sm font-semibold transition-all cursor-pointer">
+                Resume Learning Path
+              </button>
+              <Link href="/student/understand" className="w-full py-3.5 rounded-xl bg-primary/30 border border-primary/50 text-accent hover:bg-primary/40 text-sm font-semibold transition-all cursor-pointer flex items-center justify-center gap-2">
+                <Brain className="w-4 h-4 text-accent" /> Codebase Visualizer
+              </Link>
+            </div>
           </div>
         </div>
       </main>
