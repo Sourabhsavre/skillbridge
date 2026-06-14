@@ -4,7 +4,8 @@ import React, { useState, useEffect } from "react";
 import { useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
 import { createStudentAction, createCompanyAction } from "../actions";
-import { Sparkles, Users, Briefcase, ChevronRight, Loader2 } from "lucide-react";
+import { Sparkles, Users, Briefcase, ChevronRight, Loader2, Compass, Home } from "lucide-react";
+import Link from "next/link";
 
 export default function OnboardingPage() {
   const { user, isLoaded } = useUser();
@@ -47,9 +48,10 @@ export default function OnboardingPage() {
 
   if (!isLoaded) {
     return (
-      <div className="min-h-screen bg-dark-bg text-text-primary flex flex-col justify-center items-center">
-        <Loader2 className="w-8 h-8 text-accent animate-spin mb-4" />
-        <span className="text-text-secondary text-sm font-medium">Setting up your experience...</span>
+      <div className="min-h-screen bg-black text-white flex flex-col justify-center items-center relative">
+        <div className="absolute inset-0 animated-grid -z-10" />
+        <Loader2 className="w-6 h-6 text-[#00E676] animate-spin mb-4" />
+        <span className="text-neutral-400 text-xs font-bold uppercase tracking-wider">Setting up experience...</span>
       </div>
     );
   }
@@ -97,27 +99,27 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-dark-bg text-text-primary flex flex-col justify-center items-center relative overflow-hidden px-4 py-12">
-      {/* Decorative glows */}
-      <div className="absolute top-0 left-1/4 -translate-x-1/2 w-[600px] h-[600px] bg-primary/20 rounded-full blur-[160px] pointer-events-none -z-10" />
-      <div className="absolute bottom-0 right-1/4 translate-x-1/2 w-[600px] h-[600px] bg-accent/10 rounded-full blur-[160px] pointer-events-none -z-10" />
+    <div className="min-h-screen bg-black text-white flex flex-col justify-center items-center relative px-4 py-12">
+      {/* Subtle Animated Background Grid */}
+      <div className="absolute inset-0 animated-grid -z-10" />
 
-      <div className="max-w-xl w-full">
+      <div className="max-w-xl w-full relative">
         {/* Header */}
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-accent/10 border border-accent/20 text-xs font-semibold text-accent mb-4">
-            <Sparkles className="w-3.5 h-3.5" /> Complete Your Profile
+        <div className="text-center mb-10 flex flex-col items-center">
+          <div className="badge-minimal mb-6">
+            <Sparkles className="w-3 h-3 animate-pulse" />
+            <span>Setup Account</span>
           </div>
-          <h1 className="font-heading font-black text-3xl sm:text-4xl text-white tracking-tight">
-            Welcome to SkillBridge!
+          <h1 className="font-heading font-black text-3xl text-white uppercase tracking-tight">
+            Welcome to SkillBridge
           </h1>
-          <p className="text-text-secondary text-sm mt-2">
+          <p className="text-neutral-400 text-xs mt-2 font-bold uppercase tracking-wider">
             Let us know who you are to customize your dashboard.
           </p>
         </div>
 
         {error && (
-          <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm text-center font-medium">
+          <div className="mb-6 p-4 rounded-sm bg-red-500/10 border border-red-500/20 text-red-400 text-xs font-bold uppercase tracking-wider text-center">
             {error}
           </div>
         )}
@@ -125,79 +127,83 @@ export default function OnboardingPage() {
         {/* Step 1: Role Selection */}
         {role === null ? (
           <div className="space-y-6">
-            <div className="text-center font-heading font-bold text-lg text-white mb-2">
-              Are you joining as a Student or a Company?
+            <div className="text-center font-heading font-bold text-xs text-neutral-400 uppercase tracking-widest mb-2">
+              Choose your profile type
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               {/* Student Option */}
               <button
                 onClick={() => setRole("STUDENT")}
-                className="group relative bg-dark-card/50 hover:bg-dark-card border border-white/5 hover:border-accent/40 rounded-3xl p-8 text-left transition-all duration-300 flex flex-col items-start gap-4 cursor-pointer hover:shadow-xl hover:shadow-accent/5"
+                className="group card-minimal bg-black p-8 text-left cursor-pointer flex flex-col items-start gap-4"
               >
-                <div className="w-14 h-14 rounded-2xl bg-accent/10 border border-accent/20 flex items-center justify-center text-accent group-hover:scale-110 transition-transform duration-300">
-                  <Users className="w-7 h-7" />
+                <div className="w-12 h-12 rounded bg-neutral-900 border border-white/10 flex items-center justify-center text-[#00E676] group-hover:border-[#00E676]/40 transition-colors">
+                  <Users className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="font-heading font-bold text-xl text-white group-hover:text-accent transition-colors">
+                  <h3 className="font-heading font-bold text-lg text-white uppercase tracking-wide">
                     I am a Student
                   </h3>
-                  <p className="text-xs text-text-secondary mt-1 leading-relaxed">
+                  <p className="text-xs text-neutral-400 mt-2 leading-relaxed font-semibold">
                     Learn in-demand skills, complete micro-projects, and build a verified portfolio to earn pocket money.
                   </p>
                 </div>
-                <div className="mt-4 flex items-center gap-1 text-xs text-accent font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
-                  Continue <ChevronRight className="w-3.5 h-3.5" />
+                <div className="mt-4 flex items-center gap-1.5 text-xs text-[#00E676] font-bold uppercase tracking-wider opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span>Continue</span> 
+                  <ChevronRight className="w-3.5 h-3.5" />
                 </div>
               </button>
 
               {/* Company Option */}
               <button
                 onClick={() => setRole("COMPANY")}
-                className="group relative bg-dark-card/50 hover:bg-dark-card border border-white/5 hover:border-primary/40 rounded-3xl p-8 text-left transition-all duration-300 flex flex-col items-start gap-4 cursor-pointer hover:shadow-xl hover:shadow-primary/5"
+                className="group card-minimal bg-black p-8 text-left cursor-pointer flex flex-col items-start gap-4"
               >
-                <div className="w-14 h-14 rounded-2xl bg-primary/20 border border-primary/30 flex items-center justify-center text-white group-hover:scale-110 transition-transform duration-300">
-                  <Briefcase className="w-7 h-7" />
+                <div className="w-12 h-12 rounded bg-neutral-900 border border-white/10 flex items-center justify-center text-white group-hover:border-[#00E676]/40 transition-colors">
+                  <Briefcase className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="font-heading font-bold text-xl text-white group-hover:text-primary transition-colors">
+                  <h3 className="font-heading font-bold text-lg text-white uppercase tracking-wide">
                     I am a Company
                   </h3>
-                  <p className="text-xs text-text-secondary mt-1 leading-relaxed">
+                  <p className="text-xs text-neutral-400 mt-2 leading-relaxed font-semibold">
                     Post real-world micro-projects, review student submissions, and source talented candidates based on verified skills.
                   </p>
                 </div>
-                <div className="mt-4 flex items-center gap-1 text-accent font-semibold text-xs opacity-0 group-hover:opacity-100 transition-opacity">
-                  Continue <ChevronRight className="w-3.5 h-3.5" />
+                <div className="mt-4 flex items-center gap-1.5 text-xs text-[#00E676] font-bold uppercase tracking-wider opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span>Continue</span> 
+                  <ChevronRight className="w-3.5 h-3.5" />
                 </div>
               </button>
             </div>
           </div>
         ) : (
           /* Step 2: Details Form */
-          <div className="bg-dark-card border border-white/5 rounded-3xl p-8 shadow-2xl relative">
+          <div className="card-minimal bg-black p-8 relative">
             <button
               onClick={() => setRole(null)}
-              className="absolute top-6 right-6 text-xs text-text-secondary hover:text-white transition-colors"
+              className="absolute top-6 right-6 btn-minimal-ghost py-1 px-3 text-[10px]"
             >
               Back
             </button>
 
-            <h2 className="font-heading font-bold text-xl text-white mb-6 flex items-center gap-2">
+            <h2 className="font-heading font-bold text-base text-white mb-6 uppercase tracking-wide flex items-center gap-2 border-b border-white/10 pb-4">
               {role === "STUDENT" ? (
                 <>
-                  <Users className="w-5 h-5 text-accent" /> Student Details
+                  <Users className="w-4.5 h-4.5 text-[#00E676]" /> 
+                  <span>Student Details</span>
                 </>
               ) : (
                 <>
-                  <Briefcase className="w-5 h-5 text-accent" /> Company Details
+                  <Briefcase className="w-4.5 h-4.5 text-[#00E676]" /> 
+                  <span>Company Details</span>
                 </>
               )}
             </h2>
 
             {role === "STUDENT" ? (
-              <form onSubmit={handleStudentSubmit} className="space-y-4">
+              <form onSubmit={handleStudentSubmit} className="space-y-5">
                 <div>
-                  <label className="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">
+                  <label className="block text-[9px] font-bold text-neutral-400 uppercase tracking-wider mb-2">
                     Full Name
                   </label>
                   <input
@@ -205,13 +211,13 @@ export default function OnboardingPage() {
                     required
                     value={studentForm.name}
                     onChange={(e) => setStudentForm({ ...studentForm, name: e.target.value })}
-                    className="w-full bg-dark-bg border border-white/10 text-white rounded-xl px-4 py-3 text-sm focus:border-accent outline-none transition-colors"
+                    className="input-minimal text-xs py-2 font-semibold"
                     placeholder="Enter your full name"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">
+                  <label className="block text-[9px] font-bold text-neutral-400 uppercase tracking-wider mb-2">
                     Email Address
                   </label>
                   <input
@@ -219,13 +225,13 @@ export default function OnboardingPage() {
                     required
                     readOnly
                     value={studentForm.email}
-                    className="w-full bg-dark-bg/60 border border-white/5 text-text-secondary rounded-xl px-4 py-3 text-sm outline-none cursor-not-allowed"
+                    className="input-minimal text-xs py-2 font-semibold !border-white/5 text-neutral-500 cursor-not-allowed"
                     placeholder="your-email@domain.com"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">
+                  <label className="block text-[9px] font-bold text-neutral-400 uppercase tracking-wider mb-2">
                     College / University
                   </label>
                   <input
@@ -233,35 +239,33 @@ export default function OnboardingPage() {
                     required
                     value={studentForm.college}
                     onChange={(e) => setStudentForm({ ...studentForm, college: e.target.value })}
-                    className="w-full bg-dark-bg border border-white/10 text-white rounded-xl px-4 py-3 text-sm focus:border-accent outline-none transition-colors"
+                    className="input-minimal text-xs py-2 font-semibold"
                     placeholder="e.g., IIT Bombay, VIT Vellore"
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">
-                      City
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={studentForm.city}
-                      onChange={(e) => setStudentForm({ ...studentForm, city: e.target.value })}
-                      className="w-full bg-dark-bg border border-white/10 text-white rounded-xl px-4 py-3 text-sm focus:border-accent outline-none transition-colors"
-                      placeholder="e.g., Mumbai, Bangalore"
-                    />
-                  </div>
+                <div>
+                  <label className="block text-[9px] font-bold text-neutral-400 uppercase tracking-wider mb-2">
+                    City
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={studentForm.city}
+                    onChange={(e) => setStudentForm({ ...studentForm, city: e.target.value })}
+                    className="input-minimal text-xs py-2 font-semibold"
+                    placeholder="e.g., Mumbai, Bangalore"
+                  />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">
+                  <label className="block text-[9px] font-bold text-neutral-400 uppercase tracking-wider mb-2">
                     Bio / About You
                   </label>
                   <textarea
                     value={studentForm.bio}
                     onChange={(e) => setStudentForm({ ...studentForm, bio: e.target.value })}
-                    className="w-full bg-dark-bg border border-white/10 text-white rounded-xl px-4 py-3 text-sm focus:border-accent outline-none transition-colors min-h-[100px] resize-y"
+                    className="w-full bg-transparent border border-white/10 rounded-sm px-4 py-3 text-xs text-white focus:outline-none focus:border-[#00E676]/40 min-h-[100px] font-sans font-semibold resize-y"
                     placeholder="Describe your interests, coding experience, or learning goals..."
                   />
                 </div>
@@ -269,23 +273,24 @@ export default function OnboardingPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full mt-6 py-3 rounded-xl bg-accent text-black font-bold text-sm transition-all duration-300 hover:shadow-lg hover:shadow-accent/20 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full btn-minimal-primary py-3.5"
                 >
                   {isSubmitting ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin" /> Setting up your Profile...
+                      <Loader2 className="w-4.5 h-4.5 animate-spin mr-1.5" /> <span>Setting up Profile...</span>
                     </>
                   ) : (
                     <>
-                      Complete Setup & Enter Dashboard <ChevronRight className="w-4 h-4" />
+                      <span>Complete Setup & Enter</span> 
+                      <ChevronRight className="w-4.5 h-4.5 ml-1" />
                     </>
                   )}
                 </button>
               </form>
             ) : (
-              <form onSubmit={handleCompanySubmit} className="space-y-4">
+              <form onSubmit={handleCompanySubmit} className="space-y-5">
                 <div>
-                  <label className="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">
+                  <label className="block text-[9px] font-bold text-neutral-400 uppercase tracking-wider mb-2">
                     Company Name
                   </label>
                   <input
@@ -293,13 +298,13 @@ export default function OnboardingPage() {
                     required
                     value={companyForm.name}
                     onChange={(e) => setCompanyForm({ ...companyForm, name: e.target.value })}
-                    className="w-full bg-dark-bg border border-white/10 text-white rounded-xl px-4 py-3 text-sm focus:border-accent outline-none transition-colors"
+                    className="input-minimal text-xs py-2 font-semibold"
                     placeholder="e.g., ScaleGrid Inc"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">
+                  <label className="block text-[9px] font-bold text-neutral-400 uppercase tracking-wider mb-2">
                     Industry
                   </label>
                   <input
@@ -307,13 +312,13 @@ export default function OnboardingPage() {
                     required
                     value={companyForm.industry}
                     onChange={(e) => setCompanyForm({ ...companyForm, industry: e.target.value })}
-                    className="w-full bg-dark-bg border border-white/10 text-white rounded-xl px-4 py-3 text-sm focus:border-accent outline-none transition-colors"
+                    className="input-minimal text-xs py-2 font-semibold"
                     placeholder="e.g., Software Dev, AI & Robotics, Finance"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-text-secondary uppercase tracking-wider mb-2">
+                  <label className="block text-[9px] font-bold text-neutral-400 uppercase tracking-wider mb-2">
                     City
                   </label>
                   <input
@@ -321,7 +326,7 @@ export default function OnboardingPage() {
                     required
                     value={companyForm.city}
                     onChange={(e) => setCompanyForm({ ...companyForm, city: e.target.value })}
-                    className="w-full bg-dark-bg border border-white/10 text-white rounded-xl px-4 py-3 text-sm focus:border-accent outline-none transition-colors"
+                    className="input-minimal text-xs py-2 font-semibold"
                     placeholder="e.g., Pune, Gurgaon"
                   />
                 </div>
@@ -329,15 +334,16 @@ export default function OnboardingPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full mt-6 py-3 rounded-xl bg-accent text-black font-bold text-sm transition-all duration-300 hover:shadow-lg hover:shadow-accent/20 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="w-full btn-minimal-primary py-3.5"
                 >
                   {isSubmitting ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin" /> Registering Company...
+                      <Loader2 className="w-4.5 h-4.5 animate-spin mr-1.5" /> <span>Registering Company...</span>
                     </>
                   ) : (
                     <>
-                      Complete Setup & Enter Dashboard <ChevronRight className="w-4 h-4" />
+                      <span>Complete Setup & Enter</span>
+                      <ChevronRight className="w-4.5 h-4.5 ml-1" />
                     </>
                   )}
                 </button>

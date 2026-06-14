@@ -23,33 +23,33 @@ import { stitch } from "@/utils/stitch";
 // --- STITCH SYSTEM CONFIGS ---
 const panelVariants = {
   style: {
-    dashed: "border border-dashed border-white/10 bg-dark-card/50",
-    glow: "border border-accent/20 bg-gradient-to-b from-dark-card to-accent/[0.02] shadow-[0_0_20px_rgba(0,230,118,0.02)]",
-    card: "border border-white/5 bg-dark-card",
+    dashed: "border border-dashed border-white/10 bg-black rounded-sm",
+    glow: "border border-[#00E676]/30 bg-black rounded-sm",
+    card: "border border-white/5 bg-black rounded-sm",
   }
 };
 
 const badgeVariants = {
   intent: {
-    accent: "bg-accent/10 text-accent border-accent/20",
-    red: "bg-red-500/10 text-red-400 border-red-500/20",
-    orange: "bg-orange-500/10 text-orange-400 border-orange-500/20",
-    grey: "bg-white/5 text-text-secondary border-white/5",
+    accent: "badge-minimal",
+    red: "bg-red-500/10 text-red-400 border border-red-500/20 px-2.5 py-0.5 text-[9px] rounded-full uppercase tracking-wider font-bold",
+    orange: "bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2.5 py-0.5 text-[9px] rounded-full uppercase tracking-wider font-bold",
+    grey: "badge-minimal-muted",
   },
   size: {
-    sm: "px-2 py-0.5 text-[10px] rounded-md font-bold border uppercase tracking-wider",
+    sm: "",
     md: "px-3 py-1 text-xs rounded-lg font-semibold border",
   }
 };
 
 const buttonVariants = {
   intent: {
-    primary: "bg-accent text-black hover:shadow-lg hover:shadow-accent/20 hover:scale-102",
-    secondary: "bg-white/5 text-white hover:bg-white/10 border border-white/10",
+    primary: "btn-minimal-primary",
+    secondary: "btn-minimal-ghost",
   },
   size: {
-    sm: "px-3.5 py-1.5 text-xs font-bold rounded-lg transition-all duration-300 flex items-center justify-center gap-1.5",
-    md: "px-6 py-3 text-sm font-bold rounded-xl transition-all duration-300 flex items-center justify-center gap-2",
+    sm: "h-9 px-4 text-[10px] font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 transition-all rounded-[2px]",
+    md: "h-11 px-6 text-[10px] font-bold tracking-wider uppercase flex items-center justify-center gap-2 transition-all rounded-[2px]",
   }
 };
 
@@ -157,7 +157,6 @@ export function GapAnalyzer() {
       } catch (err) {
         console.error("Error analyzing PDF syllabus:", err);
         setLoadingStep("Error during parsing. Falling back to default roadmap...");
-        // Fast template fallback
         const result = await analyzeSyllabusGapAction("computer engineering database web programming algorithms");
         setAnalysisResult(result);
       } finally {
@@ -183,7 +182,7 @@ export function GapAnalyzer() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto">
+    <div className="max-w-5xl mx-auto">
       {/* Dynamic Uploader Screen */}
       {!analysisResult && (
         <div className="flex flex-col items-center">
@@ -193,7 +192,7 @@ export function GapAnalyzer() {
             onDragOver={handleDragOver}
             onDrop={handleDrop}
             className={stitch(
-              "w-full max-w-xl rounded-3xl p-12 text-center transition-all duration-300 flex flex-col items-center justify-center min-h-[350px] relative select-none",
+              "w-full max-w-xl rounded-sm p-12 text-center transition-all duration-300 flex flex-col items-center justify-center min-h-[360px] relative select-none shadow-lg",
               panelVariants,
               { style: file ? "glow" : "dashed" }
             )}
@@ -208,15 +207,15 @@ export function GapAnalyzer() {
 
             {!file ? (
               <>
-                <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-center mb-6 text-text-secondary group-hover:text-white transition-colors">
-                  <UploadCloud className="w-8 h-8 text-accent animate-pulse" />
+                <div className="w-14 h-14 bg-neutral-900 border border-white/10 flex items-center justify-center mb-6 text-neutral-400">
+                  <UploadCloud className="w-7 h-7 text-[#00E676] animate-pulse" />
                 </div>
                 
-                <h3 className="font-heading font-black text-xl text-white tracking-tight mb-2">
+                <h3 className="font-heading font-bold text-base text-white uppercase tracking-wider mb-2">
                   Upload College Syllabus
                 </h3>
                 
-                <p className="text-text-secondary text-sm mb-8 max-w-xs leading-relaxed">
+                <p className="text-neutral-400 text-xs mb-8 max-w-xs leading-relaxed font-semibold">
                   Drag and drop your course PDF here, or browse from files. We extract text in browser.
                 </p>
 
@@ -229,15 +228,15 @@ export function GapAnalyzer() {
               </>
             ) : (
               <>
-                <div className="w-16 h-16 rounded-2xl bg-accent/15 border border-accent/20 flex items-center justify-center mb-6">
-                  <FileText className="w-8 h-8 text-accent" />
+                <div className="w-14 h-14 bg-neutral-900 border border-[#00E676]/30 flex items-center justify-center mb-6">
+                  <FileText className="w-7 h-7 text-[#00E676]" />
                 </div>
                 
-                <h3 className="font-heading font-black text-xl text-white tracking-tight mb-1 truncate max-w-sm">
+                <h3 className="font-heading font-bold text-base text-white uppercase tracking-wide mb-1 truncate max-w-xs">
                   {file.name}
                 </h3>
                 
-                <span className="text-xs text-text-secondary mb-8">
+                <span className="text-xs text-neutral-400 mb-8 block font-semibold">
                   {(file.size / (1024 * 1024)).toFixed(2)} MB • PDF Format
                 </span>
 
@@ -255,7 +254,7 @@ export function GapAnalyzer() {
                     disabled={isPending}
                     className={stitch("cursor-pointer", buttonVariants, { intent: "primary", size: "md" })}
                   >
-                    {isPending ? "Analyzing..." : "Analyze Skill Gaps"}
+                    {isPending ? "Analyzing..." : "Analyze Gaps"}
                   </button>
                 </div>
               </>
@@ -264,15 +263,15 @@ export function GapAnalyzer() {
 
           {/* Loader Overlay */}
           {isPending && (
-            <div className="w-full max-w-xl mt-6 p-6 bg-dark-card border border-white/5 rounded-3xl animate-pulse">
+            <div className="w-full max-w-xl mt-6 p-6 bg-black border border-white/10 rounded-sm">
               <div className="flex items-center gap-3 mb-3">
-                <Brain className="w-5 h-5 text-accent animate-spin" />
-                <span className="text-xs text-white font-semibold">{loadingStep}</span>
+                <Brain className="w-5 h-5 text-[#00E676] animate-spin" />
+                <span className="text-xs text-white font-bold uppercase tracking-wider">{loadingStep}</span>
               </div>
-              <div className="h-2 bg-white/5 rounded-full overflow-hidden">
-                <div className="h-full bg-accent transition-all duration-300" style={{ width: `${progress}%` }} />
+              <div className="h-1.5 bg-neutral-900 overflow-hidden">
+                <div className="h-full bg-[#00E676] transition-all duration-300" style={{ width: `${progress}%` }} />
               </div>
-              <span className="text-[10px] text-text-secondary mt-1.5 block text-right">
+              <span className="text-[10px] text-neutral-400 mt-1.5 block text-right font-bold uppercase tracking-wider">
                 {progress}% complete
               </span>
             </div>
@@ -285,9 +284,7 @@ export function GapAnalyzer() {
         <div className="space-y-8 animate-fadeIn">
           
           {/* Headline Summary Card */}
-          <div className="bg-dark-card border border-white/5 rounded-3xl p-8 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-40 h-40 bg-accent/5 rounded-full blur-3xl pointer-events-none" />
-            
+          <div className="card-minimal p-8 bg-black">
             <div className="flex flex-col md:flex-row justify-between gap-6 items-start">
               <div>
                 <div className="flex items-center gap-2 mb-3">
@@ -295,10 +292,10 @@ export function GapAnalyzer() {
                     AI Analysis Completed
                   </span>
                 </div>
-                <h2 className="font-heading font-black text-2xl sm:text-3xl text-white tracking-tight mb-3">
+                <h2 className="font-heading font-bold text-xl text-white uppercase tracking-wide mb-3">
                   Curriculum Gap Breakdown
                 </h2>
-                <p className="text-text-secondary text-sm max-w-3xl leading-relaxed">
+                <p className="text-neutral-400 text-xs sm:text-sm max-w-3xl leading-relaxed font-semibold">
                   {analysisResult.gapAnalysisSummary}
                 </p>
               </div>
@@ -307,7 +304,7 @@ export function GapAnalyzer() {
                 onClick={handleReset}
                 className={stitch("cursor-pointer shrink-0", buttonVariants, { intent: "secondary", size: "sm" })}
               >
-                <RefreshCw className="w-3.5 h-3.5" /> Re-upload Syllabus
+                <RefreshCw className="w-3.5 h-3.5" /> <span>Re-upload</span>
               </button>
             </div>
           </div>
@@ -316,20 +313,20 @@ export function GapAnalyzer() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             
             {/* Taught skills (Syllabus Coverage) */}
-            <div className="bg-dark-card border border-white/5 rounded-3xl p-6 sm:p-8">
+            <div className="card-minimal p-6 sm:p-8 bg-black">
               <div className="flex items-center gap-2.5 mb-5 border-b border-white/5 pb-4">
-                <div className="w-8 h-8 rounded-lg bg-green-500/10 border border-green-500/20 flex items-center justify-center text-green-400">
-                  <CheckCircle2 className="w-4 h-4" />
+                <div className="w-8 h-8 bg-neutral-900 border border-[#00E676]/20 flex items-center justify-center text-[#00E676]">
+                  <CheckCircle2 className="w-4.5 h-4.5" />
                 </div>
                 <div>
-                  <h3 className="font-heading font-bold text-white text-base">Syllabus Coverage</h3>
-                  <span className="text-[10px] text-text-secondary">Skills covered in your college courses</span>
+                  <h3 className="font-heading font-bold text-white text-sm uppercase tracking-wide leading-none">Syllabus Coverage</h3>
+                  <span className="text-[9px] text-neutral-500 font-bold uppercase tracking-wider mt-1 block">Skills covered in your college courses</span>
                 </div>
               </div>
 
               <div className="flex flex-wrap gap-2">
                 {analysisResult.skillsTaught.length === 0 ? (
-                  <span className="text-xs text-text-secondary">No matching CS foundational skills detected.</span>
+                  <span className="text-xs text-neutral-400 font-bold">No CS foundational skills detected.</span>
                 ) : (
                   analysisResult.skillsTaught.map(skill => (
                     <span 
@@ -344,20 +341,20 @@ export function GapAnalyzer() {
             </div>
 
             {/* Missing skills (Industry Gap) */}
-            <div className="bg-dark-card border border-white/5 rounded-3xl p-6 sm:p-8">
+            <div className="card-minimal p-6 sm:p-8 bg-black">
               <div className="flex items-center gap-2.5 mb-5 border-b border-white/5 pb-4">
-                <div className="w-8 h-8 rounded-lg bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400">
-                  <AlertTriangle className="w-4 h-4 animate-bounce" />
+                <div className="w-8 h-8 bg-neutral-900 border border-red-500/20 flex items-center justify-center text-red-400">
+                  <AlertTriangle className="w-4.5 h-4.5" />
                 </div>
                 <div>
-                  <h3 className="font-heading font-bold text-white text-base">Modern Industry Gap</h3>
-                  <span className="text-[10px] text-text-secondary">Missing skills required for freelance gigs</span>
+                  <h3 className="font-heading font-bold text-white text-sm uppercase tracking-wide leading-none">Industry Gap</h3>
+                  <span className="text-[9px] text-neutral-500 font-bold uppercase tracking-wider mt-1 block">Missing skills required for freelance gigs</span>
                 </div>
               </div>
 
               <div className="flex flex-wrap gap-2">
                 {analysisResult.skillsMissing.length === 0 ? (
-                  <span className="text-xs text-text-secondary">Awesome! No major industry gaps found.</span>
+                  <span className="text-xs text-neutral-400 font-bold">Awesome! No major industry gaps found.</span>
                 ) : (
                   analysisResult.skillsMissing.map(skill => (
                     <span 
@@ -374,29 +371,29 @@ export function GapAnalyzer() {
           </div>
 
           {/* Personalized 3-Month Roadmap Timeline */}
-          <div className="bg-dark-card border border-white/5 rounded-3xl p-6 sm:p-8">
+          <div className="card-minimal p-6 sm:p-8 bg-black">
             
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-white/5 pb-6 mb-8">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-white/10 pb-6 mb-8">
               <div className="flex items-center gap-3">
-                <Compass className="w-6 h-6 text-accent" />
+                <Compass className="w-5 h-5 text-[#00E676]" />
                 <div>
-                  <h3 className="font-heading font-black text-xl text-white tracking-tight">
+                  <h3 className="font-heading font-bold text-base text-white uppercase tracking-wide">
                     Personalized 3-Month Learning Roadmap
                   </h3>
-                  <p className="text-text-secondary text-xs mt-0.5">
+                  <p className="text-neutral-400 text-xs mt-0.5 font-semibold">
                     Week-by-week checklist with custom capstone projects to build.
                   </p>
                 </div>
               </div>
 
               {/* Month selectors */}
-              <div className="flex gap-2">
+              <div className="flex gap-2 p-1 bg-black border border-white/10 rounded-sm">
                 {analysisResult.roadmap.map(monthData => (
                   <button
                     key={monthData.month}
                     onClick={() => setActiveMonth(monthData.month)}
                     className={stitch(
-                      "cursor-pointer font-bold text-xs px-4 py-2 rounded-xl transition-all duration-300",
+                      "cursor-pointer font-bold text-xs px-4 py-2 transition-all duration-300",
                       buttonVariants,
                       { intent: activeMonth === monthData.month ? "primary" : "secondary" }
                     )}
@@ -415,10 +412,10 @@ export function GapAnalyzer() {
                 <div key={monthData.month} className="space-y-6">
                   
                   {/* Focus text */}
-                  <div className="flex items-center gap-2 p-4 bg-white/5 border border-white/5 rounded-2xl mb-4">
-                    <Clock className="w-4 h-4 text-text-secondary" />
-                    <span className="text-xs text-text-secondary">
-                      Month Target: <strong className="text-white font-medium">{monthData.focus}</strong>
+                  <div className="flex items-center gap-2 p-4 bg-neutral-900 border border-white/5 rounded-sm mb-4">
+                    <Clock className="w-4 h-4 text-neutral-400" />
+                    <span className="text-xs text-neutral-400 font-bold uppercase tracking-wider">
+                      Month Target: <strong className="text-white normal-case font-semibold">{monthData.focus}</strong>
                     </span>
                   </div>
 
@@ -429,7 +426,7 @@ export function GapAnalyzer() {
                         <div 
                           key={week.week}
                           className={stitch(
-                            "border rounded-2xl p-6 transition-all duration-300 relative overflow-hidden",
+                            "border p-6 transition-all duration-300 relative overflow-hidden bg-black rounded-sm",
                             panelVariants,
                             { style: isCompleted ? "glow" : "card" }
                           )}
@@ -440,31 +437,31 @@ export function GapAnalyzer() {
                               {/* Checkbox tracker */}
                               <button 
                                 onClick={() => toggleWeekCompleted(week.week)}
-                                className={`w-6 h-6 shrink-0 rounded-lg border flex items-center justify-center cursor-pointer transition-all duration-300 ${
+                                className={`w-5 h-5 shrink-0 rounded-none border flex items-center justify-center cursor-pointer transition-colors ${
                                   isCompleted 
-                                    ? "bg-accent border-accent text-black" 
-                                    : "border-white/10 hover:border-accent/40 bg-black/35"
+                                    ? "bg-[#00E676] border-[#00E676] text-black" 
+                                    : "border-white/15 hover:border-[#00E676]/40 bg-black"
                                 }`}
                               >
-                                {isCompleted && <CheckCircle2 className="w-4 h-4 text-black font-black" />}
+                                {isCompleted && <CheckCircle2 className="w-3.5 h-3.5 text-black font-black" />}
                               </button>
 
                               <div>
-                                <h4 className={`font-heading font-bold text-sm tracking-tight flex items-center gap-2 ${
-                                  isCompleted ? "text-accent line-through" : "text-white"
+                                <h4 className={`font-heading font-bold text-xs uppercase tracking-wide flex items-center gap-2 ${
+                                  isCompleted ? "text-[#00E676] line-through" : "text-white"
                                 }`}>
                                   Week {week.week}: {week.topic}
                                 </h4>
                                 
-                                <p className="text-text-secondary text-xs mt-1.5 leading-relaxed max-w-3xl">
+                                <p className="text-neutral-400 text-xs mt-1.5 leading-relaxed max-w-3xl font-semibold">
                                   {week.details}
                                 </p>
 
                                 {/* Project Box */}
-                                <div className="mt-4 p-3.5 bg-black/40 border border-white/5 rounded-xl flex items-center gap-3">
-                                  <Trophy className="w-4 h-4 text-accent" />
-                                  <span className="text-xs text-text-secondary">
-                                    Weekly Build: <strong className="text-white font-semibold">{week.project}</strong>
+                                <div className="mt-4 p-3 bg-neutral-900 border border-white/5 rounded-sm flex items-center gap-3">
+                                  <Trophy className="w-4 h-4 text-[#00E676]" />
+                                  <span className="text-[10px] text-neutral-400 font-bold uppercase tracking-wider">
+                                    Weekly Build: <strong className="text-white normal-case font-semibold ml-1">{week.project}</strong>
                                   </span>
                                 </div>
                               </div>

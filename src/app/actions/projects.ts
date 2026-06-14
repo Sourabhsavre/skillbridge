@@ -245,3 +245,308 @@ export async function updateStudentSkillsAction(skills: string[]): Promise<boole
     return false;
   }
 }
+
+export async function createProjectAction(data: {
+  title: string;
+  description: string;
+  budget: number;
+  deadlineDays: number;
+  skills: string[];
+}): Promise<{ success: boolean; error?: string }> {
+  try {
+    const user = await currentUser();
+    if (!user) return { success: false, error: "Unauthorized" };
+
+    const company = await db.company.findUnique({
+      where: { clerkId: user.id },
+    });
+    if (!company) return { success: false, error: "Company profile not found" };
+
+    const deadlineDate = new Date(Date.now() + data.deadlineDays * 24 * 60 * 60 * 1000);
+
+    const project = await db.project.create({
+      data: {
+        companyId: company.id,
+        title: data.title,
+        description: data.description,
+        budget: data.budget,
+        deadline: deadlineDate,
+        status: "OPEN",
+      },
+    });
+
+    for (const skillName of data.skills) {
+      let skill = await db.skill.findUnique({ where: { name: skillName } });
+      if (!skill) {
+        skill = await db.skill.create({
+          data: {
+            name: skillName,
+            category: "coding",
+            description: "Custom skill",
+            demandLevel: 5,
+            avgSalary: 75000,
+          },
+        });
+      }
+
+      await db.projectSkill.create({
+        data: {
+          projectId: project.id,
+          skillId: skill.id,
+        },
+      });
+    }
+
+    return { success: true };
+  } catch (err: any) {
+    console.error("Error in createProjectAction:", err);
+    return { success: false, error: err.message || "Failed to create project" };
+  }
+}
+
+export async function applyToProjectAction(data: {
+  projectId: string;
+  proposal: string;
+}): Promise<{ success: boolean; error?: string }> {
+  try {
+    const user = await currentUser();
+    if (!user) return { success: false, error: "Unauthorized" };
+
+    const student = await db.user.findUnique({
+      where: { clerkId: user.id },
+    });
+    if (!student) return { success: false, error: "Student profile not found" };
+
+    const existing = await db.projectApplication.findFirst({
+      where: {
+        projectId: data.projectId,
+        studentId: student.id,
+      },
+    });
+    if (existing) return { success: false, error: "You have already applied to this project" };
+
+    await db.projectApplication.create({
+      data: {
+        projectId: data.projectId,
+        studentId: student.id,
+        proposal: data.proposal,
+        status: "PENDING",
+      },
+    });
+
+    return { success: true };
+  } catch (err: any) {
+    console.error("Error in applyToProjectAction:", err);
+    return { success: false, error: err.message || "Failed to submit application" };
+  }
+}
+
+export async function getCompanyDashboardData(): Promise<{
+  projects: any[];
+  pendingApplicationsCount: number;
+  escrowFunded: number;
+  totalHired: number;
+  companyName: string;
+}> {
+  try {
+    const user = await currentUser();
+    if (!user) {
+      throw new Error("Unauthorized");
+    }
+
+    const company = await db.company.findUnique({
+      where: { clerkId: user.id },
+    });
+
+    if (!company) {
+      throw new Error("Company profile not found");
+    }
+
+    // Fetch projects posted by company
+    const dbProjects = await db.project.findMany({
+      where: { companyId: company.id },
+      include: {
+        applications: {
+          include: {
+            student: {
+              include: {
+                skills: {
+                  include: {
+                    skill: true
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    // Calculate company stats
+    let pendingApplicationsCount = 0;
+    let escrowFunded = 0;
+    let totalHired = 0;
+
+    const formattedProjects = dbProjects.map(proj => {
+      const activeAppsCount = proj.applications.filter(app => app.status === "PENDING").length;
+      pendingApplicationsCount += activeAppsCount;
+
+      const hiredAppsCount = proj.applications.filter(app => app.status === "ACCEPTED" || app.status === "COMPLETED").length;
+      totalHired += hiredAppsCount;
+
+      if (proj.status === "IN_PROGRESS" || proj.status === "COMPLETED") {
+        escrowFunded += proj.budget;
+      }
+
+      return {
+        id: proj.id,
+        title: proj.title,
+        description: proj.description,
+        budget: proj.budget,
+        deadline: proj.deadline,
+        status: proj.status,
+        applicantsCount: proj.applications.length,
+        applications: proj.applications.map(app => ({
+          id: app.id,
+          status: app.status,
+          proposal: app.proposal,
+          studentName: app.student.name,
+          studentEmail: app.student.email,
+          studentSkills: app.student.skills.map(us => us.skill.name),
+        }))
+      };
+    });
+
+    return {
+      projects: formattedProjects,
+      pendingApplicationsCount,
+      escrowFunded,
+      totalHired,
+      companyName: company.name
+    };
+  } catch (err: any) {
+    console.error("Error in getCompanyDashboardData:", err);
+    return {
+      projects: [],
+      pendingApplicationsCount: 0,
+      escrowFunded: 0,
+      totalHired: 0,
+      companyName: "Company"
+    };
+  }
+}
+
+export async function rejectApplicationAction(applicationId: string): Promise<boolean> {
+  try {
+    const user = await currentUser();
+    if (!user) return false;
+
+    await db.projectApplication.update({
+      where: { id: applicationId },
+      data: { status: "REJECTED" },
+    });
+
+    return true;
+  } catch (err) {
+    console.error("Error in rejectApplicationAction:", err);
+    return false;
+  }
+}
+
+export async function createRazorpayOrderForApplicationAction(applicationId: string): Promise<{
+  success: boolean;
+  orderId?: string;
+  amount?: number;
+  currency?: string;
+  keyId?: string;
+  error?: string;
+}> {
+  try {
+    const user = await currentUser();
+    if (!user) return { success: false, error: "Unauthorized" };
+
+    const application = await db.projectApplication.findUnique({
+      where: { id: applicationId },
+      include: { project: true },
+    });
+
+    if (!application) return { success: false, error: "Application not found" };
+
+    // Amount in paise
+    const amount = Math.round(application.project.budget * 100);
+
+    const options = {
+      amount,
+      currency: "INR",
+      receipt: `receipt_${applicationId}`,
+    };
+
+    // Lazy load Razorpay to handle dynamically
+    const Razorpay = require("razorpay");
+    const rzp = new Razorpay({
+      key_id: process.env.RAZORPAY_KEY_ID || "rzp_test_razorpay",
+      key_secret: process.env.RAZORPAY_KEY_SECRET || "mock_razorpay_secret",
+    });
+
+    const order = await rzp.orders.create(options);
+
+    return {
+      success: true,
+      orderId: order.id,
+      amount: application.project.budget,
+      currency: "INR",
+      keyId: process.env.RAZORPAY_KEY_ID || "rzp_test_razorpay",
+    };
+  } catch (err: any) {
+    console.error("Error creating Razorpay order:", err);
+    return { success: false, error: err.message || "Failed to initiate transaction" };
+  }
+}
+
+export async function verifyRazorpayPaymentAction(data: {
+  applicationId: string;
+  razorpayPaymentId: string;
+  razorpayOrderId: string;
+  razorpaySignature?: string;
+}): Promise<{ success: boolean; error?: string }> {
+  try {
+    const user = await currentUser();
+    if (!user) return { success: false, error: "Unauthorized" };
+
+    const application = await db.projectApplication.findUnique({
+      where: { id: data.applicationId },
+      include: { project: true },
+    });
+
+    if (!application) return { success: false, error: "Application not found" };
+
+    // Update application to ACCEPTED
+    await db.projectApplication.update({
+      where: { id: data.applicationId },
+      data: { status: "ACCEPTED", payout: application.project.budget },
+    });
+
+    // Update project to IN_PROGRESS
+    await db.project.update({
+      where: { id: application.projectId },
+      data: { status: "IN_PROGRESS" },
+    });
+
+    // Create Earning record for Student
+    await db.earning.create({
+      data: {
+        userId: application.studentId,
+        amount: application.project.budget,
+        projectId: application.projectId,
+        razorpayId: data.razorpayPaymentId,
+        status: "PENDING",
+      },
+    });
+
+    return { success: true };
+  } catch (err: any) {
+    console.error("Error in verifyRazorpayPaymentAction:", err);
+    return { success: false, error: err.message || "Failed to capture escrow payment" };
+  }
+}

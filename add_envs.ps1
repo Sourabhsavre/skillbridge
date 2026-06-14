@@ -1,0 +1,9 @@
+vercel env add NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY production --value "pk_test_YWRhcHRlZC1wZWdhc3VzLTQ0LmNsZXJrLmFjY291bnRzLmRldiQ" --yes
+vercel env add CLERK_SECRET_KEY production --value "sk_test_IdrSu5havp133VX6HOZZ8TqI5TOOzXW0ZJtgrL9oSp" --yes
+vercel env add NEXT_PUBLIC_CLERK_SIGN_IN_URL production --value "/sign-in" --yes
+vercel env add NEXT_PUBLIC_CLERK_SIGN_UP_URL production --value "/sign-up" --yes
+vercel env add NEXT_PUBLIC_APP_URL production --value "https://kheljeet.in" --yes
+vercel env add RAZORPAY_KEY_ID production --value "rzp_test_razorpay" --yes
+vercel env add RAZORPAY_KEY_SECRET production --value "mock_razorpay_secret" --yes
+vercel env add RAZORPAY_WEBHOOK_SECRET production --value "mock_razorpay_webhook_secret" --yes
+vercel env add OPENAI_API_KEY production --value "sk_test_mock" --yes

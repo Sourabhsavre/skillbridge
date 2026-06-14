@@ -16,6 +16,7 @@ import {
   Layers
 } from "lucide-react";
 import { VisualizerGraph, GraphNode, GraphLink } from "@/components/student/VisualizerGraph";
+import { SidebarLayout } from "@/components/SidebarLayout";
 
 // Pre-configured templates based on user projects
 const TEMPLATE_GROCERY: GraphNode[] = [
@@ -80,7 +81,7 @@ const TEMPLATE_GROCERY: GraphNode[] = [
     details: "Invokes Google Gemini SDK to structure natural language queries ('milk under 60') into Postgres query filters.",
     fileSize: "4.8 KB",
     tech: "NextJS Server API + Gemini API SDK",
-    codeSnippet: `export async function POST(req: Request) {
+    codeSnippet: `export function POST(req: Request) {
   const { query } = await req.json();
   const structured = await gemini.parse(query);
   return Response.json(structured);
@@ -137,12 +138,12 @@ const TEMPLATE_GROCERY_LINKS: GraphLink[] = [
   { source: "action-vision", target: "db-products", label: "reads products" }
 ];
 
-const TEMPLATE_SKILLBRIDGE: GraphNode[] = [
+const TEMPLATE_SKILLBRIDGE_GRAPH: GraphNode[] = [
   {
     id: "ui-dashboard",
     label: "student/dashboard/page.tsx",
     type: "ui",
-    description: "Student dashboard landing view.",
+    description: "Student dashboard landing view Scaffolding.",
     details: "Renders student wallet balance, skills badges, recommended projects, and quick action redirects.",
     fileSize: "9.5 KB",
     tech: "Next.js Server Component + Clerk Auth",
@@ -209,19 +210,19 @@ const TEMPLATE_SKILLBRIDGE_LINKS: GraphLink[] = [
 
 export default function UnderstandAnythingPage() {
   const [selectedTemplate, setSelectedTemplate] = useState<"grocery" | "skillbridge">("skillbridge");
-  const [selectedNode, setSelectedNode] = useState<GraphNode | null>(TEMPLATE_SKILLBRIDGE[0]);
+  const [selectedNode, setSelectedNode] = useState<GraphNode | null>(TEMPLATE_SKILLBRIDGE_GRAPH[0]);
   const [persona, setPersona] = useState<"junior" | "architect" | "pm">("junior");
   const [chatInput, setChatInput] = useState("");
   const [chatMessages, setChatMessages] = useState<Array<{ sender: "user" | "ai"; text: string }>>([
     { sender: "ai", text: "Select any node in the graph above to explore its layout and get a contextual analysis based on your selected persona!" }
   ]);
 
-  const activeNodes = selectedTemplate === "grocery" ? TEMPLATE_GROCERY : TEMPLATE_SKILLBRIDGE;
+  const activeNodes = selectedTemplate === "grocery" ? TEMPLATE_GROCERY : TEMPLATE_SKILLBRIDGE_GRAPH;
   const activeLinks = selectedTemplate === "grocery" ? TEMPLATE_GROCERY_LINKS : TEMPLATE_SKILLBRIDGE_LINKS;
 
   const handleTemplateChange = (template: "grocery" | "skillbridge") => {
     setSelectedTemplate(template);
-    const initialNode = template === "grocery" ? TEMPLATE_GROCERY[0] : TEMPLATE_SKILLBRIDGE[0];
+    const initialNode = template === "grocery" ? TEMPLATE_GROCERY[0] : TEMPLATE_SKILLBRIDGE_GRAPH[0];
     setSelectedNode(initialNode);
     setChatMessages([
       { sender: "ai", text: `Switched template to ${template === "grocery" ? "GroceryCompare AI" : "SkillBridge Base"}. Select nodes to start analyzing.` }
@@ -274,127 +275,114 @@ export default function UnderstandAnythingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-dark-bg text-text-primary font-sans relative">
-      {/* Visual background accents */}
-      <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-primary/10 rounded-full blur-[140px] pointer-events-none -z-10" />
-      <div className="absolute bottom-0 left-1/4 w-[500px] h-[500px] bg-accent/5 rounded-full blur-[140px] pointer-events-none -z-10" />
-
-      {/* Header */}
-      <header className="sticky top-0 z-50 w-full border-b border-white/5 bg-[#0A0A0F]/75 backdrop-blur-md">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link 
-              href="/student/dashboard" 
-              className="p-2.5 rounded-xl border border-white/10 hover:bg-white/5 text-text-secondary hover:text-white transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </Link>
-            <div className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary to-accent flex items-center justify-center font-heading font-black text-xl text-black shadow-lg shadow-accent/10">
-                UA
-              </div>
-              <div>
-                <span className="font-heading font-bold text-xl tracking-tight text-white flex items-center gap-1.5">
-                  Understand<span className="text-accent">Anything</span>
-                  <span className="px-2 py-0.5 rounded-full bg-accent/10 border border-accent/20 text-[9px] font-bold text-accent tracking-wider uppercase">
-                    AI Visualizer
-                  </span>
-                </span>
-                <p className="text-[10px] text-text-secondary">Explore complex codebases visually</p>
-              </div>
+    <SidebarLayout role="STUDENT">
+      <div className="space-y-10">
+        
+        {/* Title & Introduction */}
+        <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-6 border-b border-white/10 pb-8">
+          <div>
+            <div className="badge-minimal mb-3">
+              <Sparkles className="w-3 h-3 animate-pulse" />
+              <span>AI dependency visualizer</span>
             </div>
+            <h1 className="font-heading font-black text-3xl sm:text-4xl text-white uppercase tracking-tight">
+              Codebase Visualizer
+            </h1>
+            <p className="text-neutral-400 text-xs sm:text-sm mt-1 font-bold">
+              Interact with software modules and explore dependencies in real-time.
+            </p>
           </div>
 
           {/* Template Switcher */}
-          <div className="flex p-1 bg-white/5 border border-white/10 rounded-2xl">
+          <div className="flex p-1 bg-black border border-white/10 rounded-sm">
             <button
               onClick={() => handleTemplateChange("skillbridge")}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              className={`px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                 selectedTemplate === "skillbridge" 
-                  ? "bg-primary text-white" 
-                  : "text-text-secondary hover:text-white"
+                  ? "bg-[#00E676] text-black" 
+                  : "text-neutral-400 hover:text-white"
               }`}
             >
-              SkillBridge Base
+              SkillBridge
             </button>
             <button
               onClick={() => handleTemplateChange("grocery")}
-              className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+              className={`px-4 py-2 rounded-sm text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                 selectedTemplate === "grocery" 
-                  ? "bg-primary text-white" 
-                  : "text-text-secondary hover:text-white"
+                  ? "bg-[#00E676] text-black" 
+                  : "text-neutral-400 hover:text-white"
               }`}
             >
-              GroceryCompare AI
+              GroceryCompare
             </button>
           </div>
         </div>
-      </header>
 
-      {/* Main content grid */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Main content grid */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           
           {/* Visualizer Canvas Area (Left & Center) */}
           <div className="lg:col-span-2 space-y-6">
-            <div className="flex justify-between items-center bg-[#14141F]/60 border border-white/5 rounded-2xl p-4">
+            <div className="flex flex-col sm:flex-row justify-between sm:items-center bg-black border border-white/10 rounded-sm p-5 gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-accent/10 border border-accent/20 flex items-center justify-center text-accent">
-                  <Layers className="w-4 h-4" />
+                <div className="w-9 h-9 bg-neutral-900 border border-white/10 flex items-center justify-center text-[#00E676] rounded-sm">
+                  <Layers className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold text-white uppercase tracking-wider">Active Workspace</h3>
-                  <span className="text-sm font-semibold text-text-secondary">
-                    {selectedTemplate === "skillbridge" ? "SkillBridge India Project Scaffold" : "GroceryCompare Platform Demo"}
+                  <h3 className="text-[9px] font-bold text-neutral-400 uppercase tracking-wider">Active Workspace</h3>
+                  <span className="text-xs font-bold text-white leading-none uppercase tracking-wide">
+                    {selectedTemplate === "skillbridge" ? "SkillBridge India Scaffold" : "GroceryCompare Platform"}
                   </span>
                 </div>
               </div>
 
               {/* Node status statistics */}
-              <div className="flex gap-4 text-xs font-medium">
+              <div className="flex gap-4 text-[9px] font-bold uppercase tracking-wider">
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
-                  <span className="text-text-secondary">UI Pages ({activeNodes.filter(n => n.type === "ui").length})</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                  <span className="text-neutral-400">UI ({activeNodes.filter(n => n.type === "ui").length})</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-purple-500" />
-                  <span className="text-text-secondary">Actions/API ({activeNodes.filter(n => n.type === "action").length})</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                  <span className="text-neutral-400">API ({activeNodes.filter(n => n.type === "action").length})</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-green-500" />
-                  <span className="text-text-secondary">DB Model ({activeNodes.filter(n => n.type === "db").length})</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#00E676]" />
+                  <span className="text-neutral-400">DB ({activeNodes.filter(n => n.type === "db").length})</span>
                 </div>
               </div>
             </div>
 
             {/* Visualizer Component */}
-            <VisualizerGraph
-              nodes={activeNodes}
-              links={activeLinks}
-              selectedNode={selectedNode}
-              onSelectNode={handleNodeSelect}
-            />
+            <div className="overflow-hidden rounded-sm border border-white/10 bg-black">
+              <VisualizerGraph
+                nodes={activeNodes}
+                links={activeLinks}
+                selectedNode={selectedNode}
+                onSelectNode={handleNodeSelect}
+              />
+            </div>
 
-            {/* Persona adaptive selection view */}
-            <div className="bg-dark-card border border-white/5 rounded-3xl p-6 relative overflow-hidden">
+            {/* Persona selection view */}
+            <div className="card-minimal p-6 sm:p-8 bg-black">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                 <div>
-                  <h3 className="font-heading font-bold text-lg text-white">Persona-Adaptive Explanations</h3>
-                  <p className="text-xs text-text-secondary mt-0.5">Toggle viewpoint filters to explain codes according to your role.</p>
+                  <h3 className="font-heading font-bold text-base text-white uppercase tracking-wide">Persona Explanations</h3>
+                  <p className="text-xs text-neutral-400 mt-0.5 font-semibold">Toggle viewpoint filters to explain codes according to your role.</p>
                 </div>
 
-                <div className="flex p-1 bg-white/5 border border-white/10 rounded-2xl">
+                <div className="flex p-1 bg-black border border-white/10 rounded-sm">
                   {(["junior", "architect", "pm"] as const).map((p) => (
                     <button
                       key={p}
                       onClick={() => setPersona(p)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold capitalize transition-all cursor-pointer ${
+                      className={`px-3.5 py-1.5 rounded-sm text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                         persona === p
-                          ? "bg-accent text-black font-bold"
-                          : "text-text-secondary hover:text-white"
+                          ? "bg-[#00E676] text-black font-extrabold"
+                          : "text-neutral-400 hover:text-white"
                       }`}
                     >
-                      {p === "pm" ? "Product Manager" : p === "junior" ? "Junior Dev" : "System Architect"}
+                      {p === "pm" ? "Product" : p === "junior" ? "Junior Dev" : "Architect"}
                     </button>
                   ))}
                 </div>
@@ -402,18 +390,18 @@ export default function UnderstandAnythingPage() {
 
               {/* Persona Context Card */}
               {selectedNode ? (
-                <div className="p-5 rounded-2xl bg-white/5 border border-white/5 flex gap-4 items-start">
-                  <div className="w-10 h-10 rounded-xl bg-accent/15 border border-accent/20 flex items-center justify-center text-accent shrink-0">
-                    <Sparkles className="w-5 h-5" />
+                <div className="p-5 rounded-sm bg-neutral-900 border border-white/5 flex gap-4 items-start">
+                  <div className="w-9 h-9 bg-neutral-950 border border-white/10 flex items-center justify-center text-[#00E676] shrink-0">
+                    <Sparkles className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="flex items-center gap-2 mb-1.5">
-                      <span className="text-xs font-bold text-accent uppercase tracking-wider">
-                        {persona === "junior" ? "Junior Developer Viewpoint" : persona === "architect" ? "System Architect Viewpoint" : "Product Manager Viewpoint"}
+                    <div className="flex items-center gap-2 mb-2 flex-wrap">
+                      <span className="text-[9px] font-bold text-[#00E676] uppercase tracking-wider">
+                        {persona === "junior" ? "Junior Developer" : persona === "architect" ? "System Architect" : "Product Manager"}
                       </span>
-                      <span className="text-[10px] text-text-secondary">• Context: {selectedNode.label}</span>
+                      <span className="text-[9px] text-neutral-400 font-bold uppercase tracking-wider">• Context: {selectedNode.label}</span>
                     </div>
-                    <p className="text-sm leading-relaxed text-text-primary">
+                    <p className="text-xs sm:text-sm leading-relaxed text-white font-semibold">
                       {persona === "junior" && selectedNode.juniorExplain}
                       {persona === "architect" && selectedNode.architectExplain}
                       {persona === "pm" && selectedNode.pmExplain}
@@ -421,110 +409,110 @@ export default function UnderstandAnythingPage() {
                   </div>
                 </div>
               ) : (
-                <div className="p-8 text-center text-text-secondary border border-dashed border-white/10 rounded-2xl">
-                  Select a node from the canvas to see its role-adaptive explanations.
+                <div className="p-8 text-center text-neutral-400 border border-dashed border-white/10 rounded-sm text-xs font-bold uppercase tracking-wider">
+                  Select a node from the canvas to see explanations.
                 </div>
               )}
             </div>
           </div>
 
-          {/* Node Details & AI Assistant Chat (Right Sidebar) */}
+          {/* Node Details & AI Assistant Chat */}
           <div className="space-y-6">
             
             {/* Selected Node Details Card */}
-            <div className="bg-dark-card border border-white/5 rounded-3xl p-6">
-              <h3 className="font-heading font-bold text-lg text-white mb-4 flex items-center gap-2">
-                <FileCode className="w-5 h-5 text-accent" /> Component details
+            <div className="card-minimal p-6 bg-black">
+              <h3 className="font-heading font-bold text-sm text-white uppercase tracking-wider mb-4 flex items-center gap-2.5">
+                <FileCode className="w-4.5 h-4.5 text-[#00E676]" /> Component Details
               </h3>
 
               {selectedNode ? (
-                <div className="space-y-4">
+                <div className="space-y-5">
                   <div>
-                    <div className="text-2xl font-heading font-black text-white">{selectedNode.label}</div>
-                    <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-primary/20 border border-primary/30 text-[10px] font-bold text-accent tracking-wider uppercase">
-                      {selectedNode.type} layer
+                    <div className="text-xl font-heading font-black text-white uppercase tracking-wide leading-none">{selectedNode.label}</div>
+                    <span className="inline-block mt-2 px-2 py-0.5 rounded-full bg-neutral-900 border border-[#00E676]/30 text-[9px] font-bold text-[#00E676] tracking-wider uppercase">
+                      {selectedNode.type} Layer
                     </span>
                   </div>
 
-                  <hr className="border-white/5" />
+                  <hr className="border-white/10" />
 
-                  <p className="text-sm text-text-secondary leading-relaxed">
+                  <p className="text-xs text-neutral-400 leading-relaxed font-semibold">
                     {selectedNode.details}
                   </p>
 
                   <div className="grid grid-cols-2 gap-3 text-xs">
-                    <div className="p-3 bg-white/5 border border-white/5 rounded-xl">
-                      <span className="text-[10px] text-text-secondary uppercase block mb-1">File Size</span>
+                    <div className="p-3 bg-neutral-900 border border-white/5 rounded-sm">
+                      <span className="text-[9px] text-neutral-400 uppercase block mb-1 font-bold">File Size</span>
                       <span className="font-bold text-white">{selectedNode.fileSize || "1.2 KB"}</span>
                     </div>
-                    <div className="p-3 bg-white/5 border border-white/5 rounded-xl">
-                      <span className="text-[10px] text-text-secondary uppercase block mb-1">Technology</span>
-                      <span className="font-bold text-white">{selectedNode.tech || "TypeScript"}</span>
+                    <div className="p-3 bg-neutral-900 border border-white/5 rounded-sm">
+                      <span className="text-[9px] text-neutral-400 uppercase block mb-1 font-bold">Tech</span>
+                      <span className="font-bold text-white truncate block">{selectedNode.tech || "TypeScript"}</span>
                     </div>
                   </div>
 
                   {selectedNode.codeSnippet && (
                     <div>
-                      <span className="text-xs font-bold text-text-secondary block mb-1.5">Primary Exports / Code Structure:</span>
-                      <pre className="p-3 bg-neutral-950 rounded-xl text-[11px] font-mono text-green-400 overflow-x-auto border border-white/5 max-h-40">
+                      <span className="text-[9px] font-bold text-neutral-400 block mb-2 uppercase tracking-wide">Primary Exports:</span>
+                      <pre className="p-3 bg-neutral-950 rounded-sm text-[9px] font-mono text-emerald-400 overflow-x-auto border border-white/5 max-h-40 scrollbar-thin">
                         {selectedNode.codeSnippet}
                       </pre>
                     </div>
                   )}
                 </div>
               ) : (
-                <div className="p-8 text-center text-text-secondary border border-dashed border-white/10 rounded-2xl">
-                  Select a node to review its code specifications.
+                <div className="p-8 text-center text-neutral-400 border border-dashed border-white/10 rounded-sm text-xs font-bold uppercase tracking-wider">
+                  Select a node to review specifications.
                 </div>
               )}
             </div>
 
             {/* AI Explorer Chat Panel */}
-            <div className="bg-dark-card border border-white/5 rounded-3xl p-6 flex flex-col h-[400px]">
-              <h3 className="font-heading font-bold text-lg text-white mb-4 flex items-center gap-2">
-                <Terminal className="w-5 h-5 text-accent" /> Codebase Assistant
+            <div className="card-minimal p-6 flex flex-col h-[420px] bg-black">
+              <h3 className="font-heading font-bold text-sm text-white uppercase tracking-wider mb-4 flex items-center gap-2.5">
+                <Terminal className="w-4.5 h-4.5 text-[#00E676]" /> Codebase Assistant
               </h3>
 
               {/* Message List */}
-              <div className="flex-1 overflow-y-auto space-y-3 mb-4 pr-1 text-xs max-h-64">
+              <div className="flex-1 overflow-y-auto space-y-3 mb-4 pr-1 text-xs max-h-68 scrollbar-thin">
                 {chatMessages.map((msg, i) => (
                   <div 
                     key={i} 
-                    className={`p-3 rounded-2xl max-w-[85%] leading-relaxed ${
+                    className={`p-3 rounded-sm max-w-[85%] leading-relaxed border ${
                       msg.sender === "user" 
-                        ? "bg-accent/15 text-white ml-auto border border-accent/20" 
-                        : "bg-white/5 text-text-secondary mr-auto border border-white/5"
+                        ? "bg-[#00E676]/10 text-white ml-auto border-[#00E676]/20" 
+                        : "bg-neutral-900/40 text-neutral-400 mr-auto border-white/5"
                     }`}
                   >
-                    <span className="font-bold block mb-1 text-[10px] uppercase tracking-wider text-accent">
-                      {msg.sender === "user" ? "You" : "AI Assistant"}
+                    <span className="font-bold block mb-1 text-[8px] uppercase tracking-wider text-[#00E676]">
+                      {msg.sender === "user" ? "You" : "AI"}
                     </span>
-                    {msg.text}
+                    <span className="font-semibold">{msg.text}</span>
                   </div>
                 ))}
               </div>
 
               {/* Input Form */}
-              <form onSubmit={handleSendMessage} className="flex gap-2">
+              <form onSubmit={handleSendMessage} className="flex gap-2 border-t border-white/5 pt-4">
                 <input
                   type="text"
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
-                  placeholder="Ask a question about this component..."
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-neutral-950 border border-white/10 text-xs text-white placeholder-text-secondary focus:outline-none focus:border-accent transition-colors"
+                  placeholder="Ask a question..."
+                  className="input-minimal text-xs py-1.5"
                 />
                 <button
                   type="submit"
-                  className="w-10 h-10 rounded-xl bg-accent text-black flex items-center justify-center hover:opacity-90 transition-opacity cursor-pointer shrink-0"
+                  className="w-8 h-8 rounded-sm bg-[#00E676] text-black flex items-center justify-center hover:opacity-90 hover:scale-105 transition-all cursor-pointer shrink-0"
                 >
-                  <Send className="w-4 h-4" />
+                  <Send className="w-3.5 h-3.5" />
                 </button>
               </form>
             </div>
             
           </div>
         </div>
-      </main>
-    </div>
+      </div>
+    </SidebarLayout>
   );
 }
